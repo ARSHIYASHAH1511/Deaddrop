@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+  <rect width="100" height="100" rx="20" fill="#0f172a"/>
+  <!-- Skull -->
+  <ellipse cx="50" cy="42" rx="22" ry="20" fill="#38bdf8"/>
+  <rect x="34" y="56" width="32" height="14" rx="4" fill="#38bdf8"/>
+  <!-- Eyes -->
+  <circle cx="42" cy="40" r="6" fill="#0f172a"/>
+  <circle cx="58" cy="40" r="6" fill="#0f172a"/>
+  <!-- Nose -->
+  <ellipse cx="50" cy="50" rx="4" ry="3" fill="#0f172a"/>
+  <!-- Teeth -->
+  <rect x="36" y="58" width="6" height="8" rx="1" fill="#0f172a"/>
+  <rect x="47" y="58" width="6" height="8" rx="1" fill="#0f172a"/>
+  <rect x="58" y="58" width="6" height="8" rx="1" fill="#0f172a"/>
+  <!-- Signal arc (wifi-like, represents offline mesh) -->
+  <path d="M 20 25 Q 50 5 80 25" stroke="#f87171" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M 27 32 Q 50 15 73 32" stroke="#f87171" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.6"/>
+</svg>
