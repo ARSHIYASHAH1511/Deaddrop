@@ -5,142 +5,264 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="description" content="Offline-first emergency incident reporting. No internet, no server." />
   <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" href="/icons/deaddrop.svg" type="image/svg+xml" />
-  <title>DeadDrop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>DeadDrop — Offline Emergency Reporting</title>
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
+  <!-- ── App shell ─────────────────────────────────────────── -->
   <div id="app">
 
     <!-- ── Top bar ───────────────────────────────────────────── -->
     <header class="topbar">
       <span class="logo">☠ DeadDrop</span>
-      <span id="offline-badge" class="badge badge--offline hidden">● Offline ready</span>
-      <button id="btn-identity" class="btn btn--ghost">My Identity</button>
+      <div class="topbar-right">
+        <span id="offline-badge" class="badge badge--offline hidden" title="All data cached. App works without internet.">
+          <span class="pulse-dot"></span> Offline ready
+        </span>
+        <button id="btn-identity" class="btn btn--ghost btn--sm" title="View your cryptographic identity">
+          🔑 My Identity
+        </button>
+      </div>
     </header>
 
     <!-- ── Main tabs ─────────────────────────────────────────── -->
-    <nav class="tabs">
-      <button class="tab tab--active" data-tab="dashboard">Dashboard</button>
-      <button class="tab" data-tab="report">New Report</button>
-      <button class="tab" data-tab="scan">Scan QR</button>
-      <button class="tab" data-tab="audit">Audit Log</button>
+    <nav class="tabs" role="tablist">
+      <button class="tab tab--active" data-tab="dashboard" role="tab" aria-selected="true">
+        <span class="tab-icon">📋</span> Dashboard
+      </button>
+      <button class="tab" data-tab="report" role="tab" aria-selected="false">
+        <span class="tab-icon">➕</span> New Report
+      </button>
+      <button class="tab" data-tab="scan" role="tab" aria-selected="false">
+        <span class="tab-icon">📷</span> Scan QR
+      </button>
+      <button class="tab" data-tab="audit" role="tab" aria-selected="false">
+        <span class="tab-icon">🔗</span> Audit Log
+      </button>
     </nav>
 
     <!-- ── Dashboard ─────────────────────────────────────────── -->
-    <section id="tab-dashboard" class="tab-panel">
+    <section id="tab-dashboard" class="tab-panel" role="tabpanel">
+      <!-- Stats -->
       <div class="stats-row">
-        <div class="stat-card"><span id="stat-total">0</span><label>Total</label></div>
-        <div class="stat-card stat-card--red"><span id="stat-critical">0</span><label>Critical</label></div>
-        <div class="stat-card stat-card--yellow"><span id="stat-pending">0</span><label>Pending</label></div>
-        <div class="stat-card stat-card--green"><span id="stat-resolved">0</span><label>Resolved</label></div>
+        <div class="stat-card">
+          <span id="stat-total">0</span>
+          <label>Total</label>
+        </div>
+        <div class="stat-card stat-card--red">
+          <span id="stat-critical">0</span>
+          <label>Critical</label>
+        </div>
+        <div class="stat-card stat-card--yellow">
+          <span id="stat-pending">0</span>
+          <label>Pending</label>
+        </div>
+        <div class="stat-card stat-card--green">
+          <span id="stat-resolved">0</span>
+          <label>Resolved</label>
+        </div>
       </div>
+
+      <!-- Filter bar -->
+      <div class="filter-bar">
+        <button class="filter-btn filter-btn--active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="Pending">Pending</button>
+        <button class="filter-btn" data-filter="Acknowledged">Acknowledged</button>
+        <button class="filter-btn" data-filter="In Progress">In Progress</button>
+        <button class="filter-btn" data-filter="Resolved">Resolved</button>
+      </div>
+
+      <!-- Incident list -->
       <div id="incident-list" class="incident-list">
-        <p class="empty-state">No incidents yet. Create one or scan a QR code.</p>
+        <div class="empty-state">
+          <p class="empty-state__icon">📭</p>
+          <p>No incidents yet.</p>
+          <p class="empty-state__sub">Create a report or scan a QR code from another device.</p>
+        </div>
       </div>
     </section>
 
     <!-- ── New Report ─────────────────────────────────────────── -->
-    <section id="tab-report" class="tab-panel hidden">
-      <form id="report-form" class="form-card">
+    <section id="tab-report" class="tab-panel hidden" role="tabpanel">
+      <form id="report-form" class="form-card" novalidate>
         <h2>New Incident Report</h2>
+        <p class="form-hint">All fields are stored only on this device. The report is signed with your private key before the QR is generated.</p>
 
-        <label for="f-category">Category</label>
-        <select id="f-category" required>
-          <option value="">Select…</option>
-          <option>Fire / smoke</option>
-          <option>Medical emergency</option>
-          <option>Security threat</option>
-          <option>Infrastructure failure</option>
-          <option>Crowd incident</option>
-          <option>Other</option>
-        </select>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="f-category">Category *</label>
+            <select id="f-category" required>
+              <option value="">Select…</option>
+              <option>Fire / smoke</option>
+              <option>Medical emergency</option>
+              <option>Security threat</option>
+              <option>Infrastructure failure</option>
+              <option>Crowd incident</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="f-priority">Priority *</label>
+            <select id="f-priority" required>
+              <option value="">Select…</option>
+              <option>Critical</option>
+              <option>High</option>
+              <option>Medium</option>
+              <option>Low</option>
+            </select>
+          </div>
+        </div>
 
-        <label for="f-priority">Priority</label>
-        <select id="f-priority" required>
-          <option value="">Select…</option>
-          <option>Critical</option>
-          <option>High</option>
-          <option>Medium</option>
-          <option>Low</option>
-        </select>
+        <div class="form-group">
+          <label for="f-location">
+            Location *
+            <span id="gps-status" class="gps-status"></span>
+          </label>
+          <div class="input-row">
+            <input id="f-location" type="text" placeholder="e.g. Block C, 2nd floor lab" required autocomplete="off" />
+            <button type="button" id="btn-gps" class="btn btn--ghost btn--sm" title="Auto-fill from device GPS">
+              📍 GPS
+            </button>
+          </div>
+        </div>
 
-        <label for="f-location">Location <span id="gps-status" class="gps-status"></span></label>
-        <input id="f-location" type="text" placeholder="e.g. Block C, 2nd floor lab" required />
-        <button type="button" id="btn-gps" class="btn btn--ghost btn--sm">📍 Use GPS</button>
+        <div class="form-group">
+          <label for="f-title">Title *</label>
+          <input id="f-title" type="text" placeholder="One-line summary of the incident" required maxlength="80" autocomplete="off" />
+        </div>
 
-        <label for="f-title">Title</label>
-        <input id="f-title" type="text" placeholder="Short description" required maxlength="80" />
+        <div class="form-group">
+          <label for="f-description">
+            Details
+            <span class="char-count"><span id="desc-count">0</span>/280</span>
+          </label>
+          <textarea id="f-description" rows="4" maxlength="280"
+            placeholder="What happened? Include what you saw, heard, or were told. Be specific."></textarea>
+        </div>
 
-        <label for="f-description">Details <span class="char-count"><span id="desc-count">0</span>/280</span></label>
-        <textarea id="f-description" rows="4" maxlength="280" placeholder="What happened? Be specific."></textarea>
-
+        <!-- Duplicate warning -->
         <div id="duplicate-warning" class="alert alert--warning hidden"></div>
 
-        <button type="submit" class="btn btn--primary">Sign &amp; Generate QR</button>
+        <button type="submit" id="btn-submit-report" class="btn btn--primary btn--full">
+          <span id="btn-submit-text">🔏 Sign &amp; Generate QR</span>
+          <span id="btn-submit-loading" class="hidden">
+            <span class="spinner spinner--sm"></span> Signing…
+          </span>
+        </button>
       </form>
 
-      <!-- QR output shown after submit -->
+      <!-- QR output (shown after submit) -->
       <div id="report-qr-output" class="qr-output hidden">
-        <h3>Signed Report QR</h3>
-        <div id="report-qr-canvas"></div>
-        <p class="qr-hint">Show this to the command post to scan.</p>
-        <button id="btn-new-report" class="btn btn--ghost">New Report</button>
+        <div class="qr-output__header">
+          <h3>✅ Report Signed</h3>
+          <p>Show this QR to the command post to scan. The signature proves it came from you and was not modified.</p>
+        </div>
+        <div id="report-qr-canvas" class="qr-canvas"></div>
+        <div class="qr-output__actions">
+          <button id="btn-new-report" class="btn btn--ghost">New Report</button>
+          <button id="btn-goto-dashboard" class="btn btn--primary">View Dashboard</button>
+        </div>
       </div>
     </section>
 
     <!-- ── Scan QR ─────────────────────────────────────────────── -->
-    <section id="tab-scan" class="tab-panel hidden">
+    <section id="tab-scan" class="tab-panel hidden" role="tabpanel">
       <div class="scan-card">
         <h2>Scan a QR Code</h2>
-        <div id="camera-container">
-          <video id="camera-feed" autoplay playsinline muted></video>
-          <canvas id="scan-canvas" class="hidden"></canvas>
-        </div>
-        <button id="btn-start-scan" class="btn btn--primary">Start Camera</button>
-        <button id="btn-stop-scan" class="btn btn--ghost hidden">Stop</button>
+        <p class="scan-hint">Point the camera at a DeadDrop QR code. The app verifies the signature automatically.</p>
 
-        <div class="divider">or paste JSON manually</div>
-        <textarea id="paste-input" rows="5" placeholder='Paste QR payload JSON here…'></textarea>
+        <!-- Camera — html5-qrcode manages this div's contents -->
+        <div id="camera-container" class="camera-container">
+          <div id="camera-placeholder" class="camera-placeholder">
+            <span>📷</span>
+            <p>Camera not started</p>
+          </div>
+        </div>
+
+        <div class="scan-actions">
+          <button id="btn-start-scan" class="btn btn--primary">Start Camera</button>
+          <button id="btn-stop-scan" class="btn btn--ghost hidden">Stop Camera</button>
+        </div>
+
+        <!-- Paste fallback -->
+        <div class="divider">or paste JSON payload manually</div>
+        <div class="form-group">
+          <label for="paste-input">Paste QR JSON</label>
+          <textarea id="paste-input" rows="4" placeholder='{"type":"deaddrop.incident","version":1,…}'
+            spellcheck="false" autocomplete="off"></textarea>
+        </div>
         <button id="btn-paste-verify" class="btn btn--primary">Verify &amp; Import</button>
 
+        <!-- Result -->
         <div id="scan-result" class="scan-result hidden"></div>
       </div>
     </section>
 
     <!-- ── Audit Log ───────────────────────────────────────────── -->
-    <section id="tab-audit" class="tab-panel hidden">
+    <section id="tab-audit" class="tab-panel hidden" role="tabpanel">
       <div class="audit-header">
-        <h2>Audit Log</h2>
-        <button id="btn-verify-chain" class="btn btn--ghost btn--sm">Verify Chain</button>
+        <div>
+          <h2>Audit Log</h2>
+          <p class="audit-subtitle">Every action is signed and hash-linked. Tampering with any entry breaks the chain.</p>
+        </div>
+        <button id="btn-verify-chain" class="btn btn--ghost btn--sm">🔍 Verify Chain</button>
       </div>
+      <div id="chain-status" class="hidden"></div>
       <div id="audit-list" class="audit-list">
-        <p class="empty-state">No audit entries yet.</p>
+        <div class="empty-state">
+          <p class="empty-state__icon">🔗</p>
+          <p>No audit entries yet.</p>
+        </div>
       </div>
     </section>
 
-    <!-- ── Identity modal ─────────────────────────────────────── -->
-    <div id="modal-identity" class="modal hidden">
-      <div class="modal-box">
-        <h2>Your Identity</h2>
-        <p>Your keys are generated once and stored only on this device. The private key never leaves.</p>
-        <div id="identity-qr"></div>
-        <p id="identity-fingerprint" class="fingerprint"></p>
-        <button id="btn-share-identity" class="btn btn--primary">Share Identity QR</button>
+  </div><!-- /#app -->
+
+  <!-- ── Identity modal ─────────────────────────────────────── -->
+  <div id="modal-identity" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-identity-title">
+    <div class="modal-backdrop" id="modal-identity-backdrop"></div>
+    <div class="modal-box">
+      <h2 id="modal-identity-title">Your Identity</h2>
+      <p class="modal-desc">Your key pair was generated on this device. The private key is stored with <code>extractable: false</code> — it cannot be exported or read by any code.</p>
+      <div id="identity-qr" class="identity-qr"></div>
+      <div class="identity-fp-row">
+        <span class="fp-label">Fingerprint</span>
+        <code id="identity-fingerprint" class="fingerprint">—</code>
+      </div>
+      <p class="modal-desc" style="font-size:13px">Share this QR so others can verify your reports. It contains only your public key.</p>
+      <div class="modal-actions">
         <button id="btn-close-identity" class="btn btn--ghost">Close</button>
       </div>
     </div>
+  </div>
 
-    <!-- ── Incident detail panel ──────────────────────────────── -->
-    <div id="panel-detail" class="side-panel hidden">
+  <!-- ── Incident detail side panel ────────────────────────── -->
+  <div id="panel-detail" class="side-panel hidden" role="dialog" aria-modal="true">
+    <div id="panel-backdrop" class="panel-backdrop"></div>
+    <div class="side-panel__inner">
       <div class="panel-header">
         <h2 id="detail-title">Incident</h2>
-        <button id="btn-close-detail" class="btn btn--ghost btn--sm">✕</button>
+        <button id="btn-close-detail" class="btn btn--ghost btn--sm" aria-label="Close panel">✕</button>
       </div>
-      <div id="detail-body"></div>
+      <div id="detail-body" class="detail-body"></div>
     </div>
+  </div>
 
+  <!-- ── Toast notifications ────────────────────────────────── -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- ── Loading overlay (boot only) ───────────────────────── -->
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="loading-box">
+      <span class="spinner"></span>
+      <p>Starting DeadDrop…</p>
+    </div>
   </div>
 
   <script type="module" src="/src/app.js"></script>
