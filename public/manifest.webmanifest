@@ -4,8 +4,8 @@
   "description": "Offline-first emergency incident reporting. No internet, no server.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#141415",
+  "theme_color": "#141415",
   "icons": [
     {
       "src": "/icons/deaddrop.svg",
