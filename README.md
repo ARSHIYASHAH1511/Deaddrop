@@ -150,7 +150,7 @@ All 15 tests run in Node.js with no browser needed (`node --test`).
 |---|---|
 | **Arshiya** | `index.html`, `src/style.css`, UI section of `src/app.js` |
 | **Yuvraj** | `src/rules.js`, `src/duplicates.js`, `src/qr.js`, protocol section of `src/app.js`, `tests/` |
-| **Adeeb** | `vite.config.js`, `public/sw.js`, `src/geo.js`, `src/offline.js` |
+| **Ateeb** | `vite.config.js`, `public/sw.js`, `src/geo.js`, `src/offline.js` |
 | **Sanjay** | `README.md`, `docs/` |
 
 ---
