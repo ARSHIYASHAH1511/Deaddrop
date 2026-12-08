@@ -7,7 +7,7 @@ import { db } from './db.js';
 import { appendAudit, verifyChain } from './audit.js';
 import { canTransition, STATUS_ORDER } from './rules.js';
 import { findDuplicates } from './duplicates.js';
-import { buildPayload, renderQR, parsePayload, scanFrame } from './qr.js';
+import { buildPayload, renderQR, parsePayload, CameraScanner } from './qr.js';
 import { getPosition, formatCoords } from './geo.js';
 import { initOffline } from './offline.js';
 
@@ -339,17 +339,20 @@ async function onVerifyChain() {
   btn.disabled = true;
   btn.textContent = 'Verifying…';
 
-  const result = await verifyChain({});
+  // Build roster map: fingerprint → publicJwk for signature verification
+  const roster    = await db.getRoster();
+  const rosterMap = Object.fromEntries(roster.map(r => [r.fingerprint, r.publicKey]));
+
+  const result  = await verifyChain(rosterMap);
   const statusEl = document.getElementById('chain-status');
   statusEl.className = `alert ${result.valid ? 'alert--success' : 'alert--error'}`;
   statusEl.textContent = result.valid
     ? '✓ Chain intact — no entries have been modified or deleted.'
-    : `✗ Chain broken at entry ${result.brokenAt} — data may have been tampered with.`;
+    : `✗ ${result.reason ?? `Chain broken at entry ${result.brokenAt}`}`;
   statusEl.classList.remove('hidden');
 
   btn.disabled = false;
   btn.textContent = '🔍 Verify Chain';
-
   setTimeout(() => statusEl.classList.add('hidden'), 6000);
 }
 
@@ -585,38 +588,42 @@ async function generateStatusQR(inc) {
 }
 
 // ─────────────────────────────────────────────────────────────
-// CAMERA SCAN
+// CAMERA SCAN  (html5-qrcode via CameraScanner class)
 // ─────────────────────────────────────────────────────────────
 
-let scanInterval = null;
-let stream = null;
+let scanner = null;
 
 async function startCamera() {
-  const video       = document.getElementById('camera-feed');
-  const canvas      = document.getElementById('scan-canvas');
   const placeholder = document.getElementById('camera-placeholder');
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-    video.srcObject = stream;
-    placeholder.classList.add('hidden');
+    // html5-qrcode replaces the container contents — clear our placeholder
+    placeholder?.classList.add('hidden');
     document.getElementById('btn-start-scan').classList.add('hidden');
     document.getElementById('btn-stop-scan').classList.remove('hidden');
-    scanInterval = setInterval(() => {
-      const payload = scanFrame(video, canvas);
-      if (payload) { stopCamera(); handleScan(payload); }
-    }, 300);
-  } catch {
+
+    scanner = new CameraScanner('camera-container', async (payload) => {
+      await stopCamera();
+      await handleScan(payload);
+    });
+
+    await scanner.start();
+  } catch (err) {
+    placeholder?.classList.remove('hidden');
+    document.getElementById('btn-start-scan').classList.remove('hidden');
+    document.getElementById('btn-stop-scan').classList.add('hidden');
     toast('Camera access denied. Use the paste box below.', 'error');
     const result = document.getElementById('scan-result');
     result.className = 'scan-result alert alert--error';
-    result.textContent = 'Camera access denied. Use the paste box below.';
+    result.textContent = err.message || 'Camera access denied. Use the paste box below.';
     result.classList.remove('hidden');
   }
 }
 
-function stopCamera() {
-  clearInterval(scanInterval);
-  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+async function stopCamera() {
+  if (scanner) {
+    await scanner.stop();
+    scanner = null;
+  }
   const placeholder = document.getElementById('camera-placeholder');
   if (placeholder) placeholder.classList.remove('hidden');
   document.getElementById('btn-start-scan').classList.remove('hidden');

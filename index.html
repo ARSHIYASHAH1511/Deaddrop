@@ -177,20 +177,8 @@
         <h2>Scan a QR Code</h2>
         <p class="scan-hint">Point the camera at a DeadDrop QR code. The app verifies the signature automatically.</p>
 
-        <!-- Camera -->
+        <!-- Camera — html5-qrcode manages this div's contents -->
         <div id="camera-container" class="camera-container">
-          <video id="camera-feed" autoplay playsinline muted></video>
-          <canvas id="scan-canvas" class="hidden"></canvas>
-          <!-- Crosshair overlay -->
-          <div class="scan-overlay">
-            <div class="scan-frame">
-              <span class="scan-corner scan-corner--tl"></span>
-              <span class="scan-corner scan-corner--tr"></span>
-              <span class="scan-corner scan-corner--bl"></span>
-              <span class="scan-corner scan-corner--br"></span>
-              <div class="scan-line"></div>
-            </div>
-          </div>
           <div id="camera-placeholder" class="camera-placeholder">
             <span>📷</span>
             <p>Camera not started</p>
