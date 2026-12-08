@@ -1,9 +1,38 @@
-// Owner: Adeeb
+
 import { defineConfig } from 'vite';
+
+function offlinePrecachePlugin() {
+  return {
+    name: 'deaddrop-offline-precache',
+
+    generateBundle(_, bundle) {
+      const assets = Object.keys(bundle)
+        .filter((file) => file.startsWith('assets/'))
+        .map((file) => `/${file}`);
+
+      const precache = [
+        '/',
+        '/index.html',
+        '/manifest.webmanifest',
+        '/icons/deaddrop.svg',
+        ...assets,
+      ];
+
+      this.emitFile({
+        type: 'asset',
+        fileName: 'precache-manifest.json',
+        source: JSON.stringify(precache, null, 2),
+      });
+    },
+  };
+}
 
 export default defineConfig({
   root: '.',
   publicDir: 'public',
+
+  plugins: [offlinePrecachePlugin()],
+
   build: {
     outDir: 'dist',
     target: 'es2022',
@@ -11,10 +40,8 @@ export default defineConfig({
       input: 'index.html',
     },
   },
+
   server: {
     port: 5173,
-    // For device testing (QR scan needs camera, camera needs HTTPS):
-    // Run: npx vite --https
-    // Or deploy to Netlify: netlify deploy --prod
   },
 });
